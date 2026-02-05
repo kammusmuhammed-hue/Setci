@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>SAHA ACTIVE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color: #fff;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+.card {
+  background: rgba(0,0,0,0.4);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+h1,h2 {
+  text-align: center;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #00c6ff;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 6px;
+  border: none;
+}
+.hidden { display: none; }
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.aktif { background: green; }
+.pasif { background: red; }
+hr { opacity: 0.3; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>SAHA ACTIVE</h1>
+
+<div id="login" class="card">
+  <h2>GİRİŞ</h2>
+  <button onclick="showAdmin()">Admin Girişi</button>
+  <button onclick="showUser()">Düz Giriş</button>
+</div>
+
+<div id="adminLogin" class="card hidden">
+  <h2>Admin Girişi</h2>
+  <input type="password" id="adminPass" placeholder="Admin Şifresi">
+  <button onclick="adminLogin()">Giriş Yap</button>
+</div>
+
+<div id="adminPanel" class="hidden">
+
+  <div class="card">
+    <h2>AKTİF IBAN EKLE</h2>
+    <input id="a_isim" placeholder="İsim Soyisim">
+    <input id="a_iban" placeholder="IBAN">
+    <input id="a_aciklama" placeholder="Açıklama / No">
+    <select id="a_durum">
+      <option value="AKTİF">AKTİF</option>
+      <option value="PASİF">PASİF</option>
+    </select>
+    <button onclick="ibanEkle()">Ekle</button>
+  </div>
+
+  <div class="card">
+    <h2>GELEN ATIŞLAR</h2>
+    <div id="atislar"></div>
+  </div>
+
+</div>
+
+<div id="userPanel" class="hidden">
+
+  <div class="card">
+    <button onclick="showIban()">AKTİF IBAN GÖR</button>
+    <button onclick="showAtis()">ATIŞ YAP</button>
+  </div>
+
+  <div id="ibanlar" class="card hidden"></div>
+
+  <div id="atisYap" class="card hidden">
+    <h2>ATIŞ YAP</h2>
+    <input id="u_isim" placeholder="Atış Yapan İsim">
+    <input id="u_miktar" placeholder="Atış Miktarı">
+    <input id="u_no" placeholder="Açıklama / No">
+    <button onclick="atisGonder()">ATIŞ YAP</button>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+const ADMIN_SIFRE = "12345";
+
+function showAdmin(){
+  login.classList.add("hidden");
+  adminLogin.classList.remove("hidden");
+}
+function showUser(){
+  login.classList.add("hidden");
+  userPanel.classList.remove("hidden");
+}
+function adminLogin(){
+  if(adminPass.value === ADMIN_SIFRE){
+    adminLogin.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    listeleAtis();
+  } else {
+    alert("Şifre yanlış");
+  }
+}
+
+function ibanEkle(){
+  const ibanlar = JSON.parse(localStorage.getItem("ibanlar")||"[]");
+  ibanlar.push({
+    isim:a_isim.value,
+    iban:a_iban.value,
+    aciklama:a_aciklama.value,
+    durum:a_durum.value
+  });
+  localStorage.setItem("ibanlar",JSON.stringify(ibanlar));
+  alert("IBAN eklendi");
+}
+
+function showIban(){
+  ibanlar.classList.remove("hidden");
+  const data = JSON.parse(localStorage.getItem("ibanlar")||"[]");
+  ibanlar.innerHTML="<h2>AKTİF IBANLAR</h2>";
+  data.forEach(i=>{
+    ibanlar.innerHTML+=`
+      <p><b>${i.isim}</b><br>${i.iban}<br>${i.aciklama}
+      <br><span class="badge ${i.durum==='AKTİF'?'aktif':'pasif'}">${i.durum}</span></p><hr>`;
+  });
+}
+
+function showAtis(){
+  atisYap.classList.remove("hidden");
+}
+
+function atisGonder(){
+  const atislar = JSON.parse(localStorage.getItem("atislar")||"[]");
+  atislar.push({
+    isim:u_isim.value,
+    miktar:u_miktar.value,
+    no:u_no.value,
+    tarih:new Date().toLocaleString()
+  });
+  localStorage.setItem("atislar",JSON.stringify(atislar));
+  alert("Atış gönderildi");
+}
+
+function listeleAtis(){
+  const data = JSON.parse(localStorage.getItem("atislar")||"[]");
+  atislar.innerHTML="";
+  data.forEach(a=>{
+    atislar.innerHTML+=`
+      <p><b>${a.isim}</b> - ${a.miktar}<br>${a.no}<br>${a.tarih}</p><hr>`;
+  });
+}
+</script>
+
+</body>
+</html>
